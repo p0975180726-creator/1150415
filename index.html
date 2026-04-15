@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【教育訓練報名表】運用AI快速打造高效能表單工作坊</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            900: '#701a75',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定義滾動條 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c026d3; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a21caf; 
+        }
+        /* 隱藏原生單選框/核取方塊並套用自訂樣式 */
+        .custom-radio:checked + div {
+            border-color: #d946ef;
+            background-color: #fdf4ff;
+        }
+        .custom-radio:checked + div .radio-inner {
+            background-color: #d946ef;
+            transform: scale(1);
+        }
+        .custom-checkbox:checked + div {
+            border-color: #d946ef;
+            background-color: #fdf4ff;
+        }
+        .custom-checkbox:checked + div .checkbox-inner {
+            opacity: 1;
+        }
+        
+        /* 彈出提示框動畫 */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 py-10 px-4 sm:px-6 lg:px-8 text-gray-800">
+
+    <!-- 主容器 -->
+    <div class="max-w-4xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+        
+        <!-- Header 區塊 -->
+        <div class="bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 py-12 text-center relative overflow-hidden">
+            <!-- 裝飾背景圖案 -->
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                    <path d="M0,0 L100,0 L100,100 L0,100 Z" fill="url(#grid)"></path>
+                    <defs>
+                        <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5"></path>
+                        </pattern>
+                    </defs>
+                </svg>
+            </div>
+            
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 text-white text-sm font-semibold mb-4 backdrop-blur-sm border border-white/30 shadow-sm">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                教育訓練報名表
+            </span>
+            <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight mb-4 drop-shadow-md">
+                運用 AI 快速打造<br class="md:hidden" /><span class="text-yellow-300">高效能表單</span>工作坊
+            </h1>
+            <p class="text-white/90 text-lg max-w-2xl mx-auto font-medium">
+                以數據驅動決策，提升團隊效率與應變能力 🚀
+            </p>
+        </div>
+
+        <div class="p-6 sm:p-10">
+            <!-- 一、 活動資訊 -->
+            <section class="mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-indigo-100 p-2 rounded-lg text-indigo-600">
+                        <i data-lucide="info" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">一、 活動資訊</h2>
+                </div>
+                
+                <div class="bg-indigo-50/50 rounded-2xl p-6 border border-indigo-100 space-y-4">
+                    <div class="flex gap-4">
+                        <div class="mt-1 text-indigo-500"><i data-lucide="target" class="w-5 h-5"></i></div>
+                        <div>
+                            <strong class="text-gray-900">目的：</strong>
+                            <p class="text-gray-700 leading-relaxed mt-1">本工作坊旨在介紹生成式 AI (如 Gemini) 的核心原理，並深入探討如何將其應用於教學部的日常行政、專案管理與文書處理中，以數據驅動決策，提升團隊效率與應變能力。</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="flex gap-4 items-center bg-white p-3 rounded-xl border border-indigo-50 shadow-sm">
+                            <div class="text-indigo-500"><i data-lucide="calendar" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-xs text-gray-500 font-medium">日期</span>
+                                <strong class="text-gray-900">2026 年 05 月 08 日 (週二)</strong>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-center bg-white p-3 rounded-xl border border-indigo-50 shadow-sm">
+                            <div class="text-indigo-500"><i data-lucide="clock" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-xs text-gray-500 font-medium">時間</span>
+                                <strong class="text-gray-900">14:00 - 15:00 <span class="text-sm font-normal text-gray-500">(共 1 小時)</span></strong>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-center bg-white p-3 rounded-xl border border-indigo-50 shadow-sm md:col-span-2">
+                            <div class="text-indigo-500"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="block text-xs text-gray-500 font-medium">地點</span>
+                                <strong class="text-gray-900">大愛樓 3F 電腦教室</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 二、 活動議程 -->
+            <section class="mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-fuchsia-100 p-2 rounded-lg text-fuchsia-600">
+                        <i data-lucide="list-ordered" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">二、 活動議程</h2>
+                </div>
+
+                <div class="relative border-l-2 border-fuchsia-200 ml-4 sm:ml-6 space-y-6">
+                    <!-- 議程 1 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-white border-4 border-fuchsia-400"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-fuchsia-600 font-bold font-mono">14:00 - 14:10</span>
+                            <h3 class="text-lg font-bold text-gray-900">報到與暖身 (Check-in)</h3>
+                        </div>
+                        <p class="text-gray-600">連接設備，進行數位工具破冰。</p>
+                    </div>
+                    <!-- 議程 2 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-white border-4 border-fuchsia-400"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-fuchsia-600 font-bold font-mono">14:10 - 14:30</span>
+                            <h3 class="text-lg font-bold text-gray-900">Session 1: 與 AI 共舞的藝術</h3>
+                        </div>
+                        <p class="text-gray-600">從指令工程 (Prompt Engineering) 入門。</p>
+                    </div>
+                    <!-- 議程 3 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-fuchsia-100 border-4 border-fuchsia-300"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-gray-500 font-bold font-mono">14:30 - 14:35</span>
+                            <h3 class="text-md font-medium text-gray-500 flex items-center gap-2"><i data-lucide="coffee" class="w-4 h-4"></i>中場休息 (Break)</h3>
+                        </div>
+                    </div>
+                    <!-- 議程 4 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-white border-4 border-fuchsia-400"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-fuchsia-600 font-bold font-mono">14:35 - 14:50</span>
+                            <h3 class="text-lg font-bold text-gray-900">Session 2: 行政痛點擊破案例</h3>
+                        </div>
+                        <p class="text-gray-600">如何利用 AI 快速生成優化問卷數據分析。</p>
+                    </div>
+                    <!-- 議程 5 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-white border-4 border-fuchsia-400"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-fuchsia-600 font-bold font-mono">14:50 - 14:55</span>
+                            <h3 class="text-lg font-bold text-gray-900 bg-yellow-100 px-2 rounded">Workshop: AI 實戰演練</h3>
+                        </div>
+                        <p class="text-gray-600">請學員拿出目前手邊正在處理的一份問卷，現場利用 AI 工具進行實作。</p>
+                    </div>
+                    <!-- 議程 6 -->
+                    <div class="relative pl-6">
+                        <span class="absolute -left-[11px] top-1 w-5 h-5 rounded-full bg-white border-4 border-fuchsia-400"></span>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-1">
+                            <span class="text-fuchsia-600 font-bold font-mono">14:55 - 15:00</span>
+                            <h3 class="text-lg font-bold text-gray-900">總結與問答 (Q&A)</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 分隔線 -->
+            <hr class="border-dashed border-gray-300 my-10">
+
+            <!-- 表單開始 -->
+            <form id="workshopForm" class="space-y-12" onsubmit="submitForm(event)">
+                
+                <!-- 三、 報名基本資料 -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-pink-100 p-2 rounded-lg text-pink-600">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900">三、 報名基本資料</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                        <!-- 姓名 -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">姓名 <span class="text-red-500">*</span></label>
+                            <input type="text" id="name" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm bg-white placeholder-gray-400" placeholder="請輸入真實姓名">
+                        </div>
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">電子郵件 (Email) <span class="text-red-500">*</span></label>
+                            <input type="email" id="email" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm bg-white placeholder-gray-400" placeholder="example@tzuchi.com.tw">
+                        </div>
+                        <!-- 單位 -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-gray-700 mb-2">單位 <span class="text-red-500">*</span></label>
+                            <input type="text" id="unit" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm bg-white placeholder-gray-400" placeholder="請輸入您所屬的單位/部門">
+                        </div>
+                        <!-- 職稱 -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-gray-700 mb-3">職稱 <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                <!-- Option -->
+                                <label class="relative cursor-pointer group">
+                                    <input type="radio" name="jobTitle" value="醫師" class="peer sr-only custom-radio" required>
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-transparent radio-inner transition-transform scale-0"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">醫師</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="radio" name="jobTitle" value="護理師" class="peer sr-only custom-radio">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-transparent radio-inner transition-transform scale-0"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">護理師</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="radio" name="jobTitle" value="醫事人員" class="peer sr-only custom-radio">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-transparent radio-inner transition-transform scale-0"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">醫事人員</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="radio" name="jobTitle" value="行政人員" class="peer sr-only custom-radio">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-transparent radio-inner transition-transform scale-0"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">行政人員</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group md:col-span-2 flex items-center gap-2">
+                                    <input type="radio" name="jobTitle" value="其他" class="peer sr-only custom-radio" id="jobTitleOther">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3 flex-1">
+                                        <div class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-transparent radio-inner transition-transform scale-0"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">其他</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <!-- 其他輸入框 (隱藏/顯示) -->
+                            <div id="otherJobInputContainer" class="hidden mt-3 animate-[slideUp_0.2s_ease-out]">
+                                <input type="text" id="otherJobInput" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm transition-all" placeholder="請填寫您的職稱">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 四、 數位能力與需求調查 -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-blue-100 p-2 rounded-lg text-blue-600">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900">四、 數位能力與需求調查</h2>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Q5 -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:border-blue-200 transition-colors">
+                            <label class="block text-lg font-bold text-gray-800 mb-4">5. 【AI 使用頻率】您目前的 AI 工具使用頻率為何？ (單選) <span class="text-red-500">*</span></label>
+                            <div class="space-y-3">
+                                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all">
+                                    <input type="radio" name="aiFrequency" value="重度使用者" class="w-5 h-5 text-brand-600 focus:ring-brand-500" required>
+                                    <span class="text-gray-700 font-medium">重度使用者 <span class="text-sm font-normal text-gray-500 ml-1">(每天都會使用)</span></span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all">
+                                    <input type="radio" name="aiFrequency" value="中度使用者" class="w-5 h-5 text-brand-600 focus:ring-brand-500">
+                                    <span class="text-gray-700 font-medium">中度使用者 <span class="text-sm font-normal text-gray-500 ml-1">(每週使用 2-3 次)</span></span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all">
+                                    <input type="radio" name="aiFrequency" value="輕度使用者" class="w-5 h-5 text-brand-600 focus:ring-brand-500">
+                                    <span class="text-gray-700 font-medium">輕度使用者 <span class="text-sm font-normal text-gray-500 ml-1">(偶爾想到才用，一個月不到 1 次)</span></span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all">
+                                    <input type="radio" name="aiFrequency" value="新手" class="w-5 h-5 text-brand-600 focus:ring-brand-500">
+                                    <span class="text-gray-700 font-medium">新手 <span class="text-sm font-normal text-gray-500 ml-1">(聽過但完全沒用過)</span></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Q6 -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:border-blue-200 transition-colors">
+                            <label class="block text-lg font-bold text-gray-800 mb-4">6. 【工具經驗】您曾經嘗試過哪些生成式 AI 工具？ (可複選)</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Checkbox items -->
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="tools" value="ChatGPT" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-700">ChatGPT (OpenAI)</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="tools" value="Gemini" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Gemini (Google)</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="tools" value="Copilot" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Copilot (Microsoft)</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="tools" value="繪圖類(Midjourney/DALL-E)" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Midjourney / DALL-E (繪圖類)</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group sm:col-span-2">
+                                    <input type="checkbox" name="tools" value="寫作輔助工具" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-700">寫作輔助工具 (如 Notion AI, Grammarly)</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group sm:col-span-2">
+                                    <input type="checkbox" name="tools" value="完全沒用過" class="peer sr-only custom-checkbox">
+                                    <div class="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl transition-all group-hover:border-gray-400 flex items-center gap-3">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                            <i data-lucide="check" class="w-3.5 h-3.5 text-gray-600 opacity-0 checkbox-inner transition-opacity"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-600">完全沒用過</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Q7 -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:border-blue-200 transition-colors">
+                            <label class="block text-lg font-bold text-gray-800 mb-4">7. 【信心指數】您對於「將 AI 應用在工作上」的信心分數？ (1-5分) <span class="text-red-500">*</span></label>
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                <span class="text-sm text-gray-500 font-medium whitespace-nowrap">非常沒信心</span>
+                                
+                                <div class="flex justify-center w-full gap-2 sm:gap-4">
+                                    <!-- 分數選項 -->
+                                    <label class="cursor-pointer group flex-1 sm:flex-none">
+                                        <input type="radio" name="confidence" value="1" class="peer sr-only" required>
+                                        <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 bg-white font-bold text-gray-500 transition-all peer-checked:bg-red-500 peer-checked:border-red-500 peer-checked:text-white hover:border-red-300 mx-auto">1</div>
+                                    </label>
+                                    <label class="cursor-pointer group flex-1 sm:flex-none">
+                                        <input type="radio" name="confidence" value="2" class="peer sr-only">
+                                        <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 bg-white font-bold text-gray-500 transition-all peer-checked:bg-orange-400 peer-checked:border-orange-400 peer-checked:text-white hover:border-orange-300 mx-auto">2</div>
+                                    </label>
+                                    <label class="cursor-pointer group flex-1 sm:flex-none">
+                                        <input type="radio" name="confidence" value="3" class="peer sr-only">
+                                        <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 bg-white font-bold text-gray-500 transition-all peer-checked:bg-yellow-400 peer-checked:border-yellow-400 peer-checked:text-white hover:border-yellow-300 mx-auto">3</div>
+                                    </label>
+                                    <label class="cursor-pointer group flex-1 sm:flex-none">
+                                        <input type="radio" name="confidence" value="4" class="peer sr-only">
+                                        <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 bg-white font-bold text-gray-500 transition-all peer-checked:bg-lime-500 peer-checked:border-lime-500 peer-checked:text-white hover:border-lime-300 mx-auto">4</div>
+                                    </label>
+                                    <label class="cursor-pointer group flex-1 sm:flex-none">
+                                        <input type="radio" name="confidence" value="5" class="peer sr-only">
+                                        <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 bg-white font-bold text-gray-500 transition-all peer-checked:bg-green-500 peer-checked:border-green-500 peer-checked:text-white hover:border-green-300 mx-auto">5</div>
+                                    </label>
+                                </div>
+
+                                <span class="text-sm text-gray-500 font-medium whitespace-nowrap text-right w-full sm:w-auto">非常有信心</span>
+                            </div>
+                        </div>
+
+                        <!-- Q8 -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:border-blue-200 transition-colors relative">
+                            <label class="block text-lg font-bold text-gray-800 mb-2">8. 【需求痛點】在行政工作中，您最希望 AI 幫您解決哪一類問題？</label>
+                            <p class="text-brand-600 font-medium mb-4 text-sm bg-brand-50 inline-block px-3 py-1 rounded-full">(可複選，至多選 2 項)</p>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="painPointsContainer">
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="painPoints" value="文案撰寫" class="peer sr-only custom-checkbox pain-point-cb">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                            </div>
+                                            <span class="font-bold text-gray-800">文案撰寫</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 pl-7">公文、新聞稿、信件潤飾</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="painPoints" value="會議記錄" class="peer sr-only custom-checkbox pain-point-cb">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                            </div>
+                                            <span class="font-bold text-gray-800">會議記錄</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 pl-7">逐字稿整理、摘要重點</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="painPoints" value="數據處理" class="peer sr-only custom-checkbox pain-point-cb">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                            </div>
+                                            <span class="font-bold text-gray-800">數據處理</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 pl-7">Excel 公式生成、數據分析解讀</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group">
+                                    <input type="checkbox" name="painPoints" value="簡報製作" class="peer sr-only custom-checkbox pain-point-cb">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                            </div>
+                                            <span class="font-bold text-gray-800">簡報製作</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 pl-7">PPT 大綱生成、排版設計</span>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer group sm:col-span-2">
+                                    <input type="checkbox" name="painPoints" value="資訊檢索" class="peer sr-only custom-checkbox pain-point-cb">
+                                    <div class="px-4 py-3 bg-white border border-gray-200 rounded-xl transition-all group-hover:border-brand-300 flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-5 h-5 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white">
+                                                <i data-lucide="check" class="w-3.5 h-3.5 text-brand-500 opacity-0 checkbox-inner transition-opacity"></i>
+                                            </div>
+                                            <span class="font-bold text-gray-800">資訊檢索</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 pl-7">快速找法規、整理文獻</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Q9 -->
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:border-blue-200 transition-colors">
+                            <label class="block text-lg font-bold text-gray-800 mb-2">9. 【會前補充】您目前在行政工作上遇到的最大困難，或想對講師說的話：</label>
+                            <textarea id="comments" rows="3" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm bg-gray-50 focus:bg-white resize-none" placeholder="歡迎暢所欲言..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 送出按鈕 -->
+                <div class="pt-6 pb-2 text-center">
+                    <button type="submit" class="w-full sm:w-auto min-w-[200px] inline-flex justify-center items-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-400 hover:to-indigo-500 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all focus:outline-none focus:ring-4 focus:ring-brand-300 active:scale-95">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        提交報名表
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-gray-50 border-t border-gray-100 p-6 sm:px-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+            <div class="flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+                <span class="font-semibold text-gray-700">主辦單位：</span> 大林慈濟醫院健康管理中心
+            </div>
+            <div class="flex items-center gap-2">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+                <span class="font-semibold text-gray-700">聯絡人：</span> 林妙秋 (分機5827)
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂 Toast 提示框組件 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <script>
+        // 初始化 Lucide Icons
+        lucide.createIcons();
+
+        // --- 職稱「其他」輸入框邏輯 ---
+        const jobTitleRadios = document.querySelectorAll('input[name="jobTitle"]');
+        const otherJobInputContainer = document.getElementById('otherJobInputContainer');
+        const otherJobInput = document.getElementById('otherJobInput');
+
+        jobTitleRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === '其他') {
+                    otherJobInputContainer.classList.remove('hidden');
+                    otherJobInput.required = true;
+                    setTimeout(() => otherJobInput.focus(), 100);
+                } else {
+                    otherJobInputContainer.classList.add('hidden');
+                    otherJobInput.required = false;
+                    otherJobInput.value = ''; // 清空內容
+                }
+            });
+        });
+
+        // --- 需求痛點：最多選2項邏輯 ---
+        const painPointCbs = document.querySelectorAll('.pain-point-cb');
+        
+        painPointCbs.forEach(cb => {
+            cb.addEventListener('change', function() {
+                const checkedCount = document.querySelectorAll('.pain-point-cb:checked').length;
+                
+                if (checkedCount > 2) {
+                    this.checked = false; // 取消勾選
+                    showToast('「需求痛點」最多只能選擇 2 項喔！', 'warning');
+                }
+            });
+        });
+
+        // --- 表單提交邏輯 ---
+        async function submitForm(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const btn = form.querySelector('button[type="submit"]');
+            const originalContent = btn.innerHTML;
+
+            // ⚠️ 部署提示：請將下方的 URL 替換成您在 Apps Script 部署後的 Web App 網址
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbyIEPa3eMaMp2UScY4f2nreMHLoV3DCwHRkt5RIThWlUu5Ci8PLEED4ddM08BSnBL4t/exec';
+            
+            if (scriptURL === 'YOUR_WEB_APP_URL_HERE') {
+                showToast('尚未連線！請先在 HTML 內填入部署後的 Apps Script 網址！', 'warning');
+                return;
+            }
+            
+            // 按鈕載入狀態動畫
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 報名傳送中...`;
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            // 收集並整理表單資料
+            const formData = new FormData(form);
+            const data = {
+                name: form.querySelector('#name').value,
+                email: form.querySelector('#email').value,
+                unit: form.querySelector('#unit').value,
+                jobTitle: formData.get('jobTitle') === '其他' ? form.querySelector('#otherJobInput').value : formData.get('jobTitle'),
+                aiFrequency: formData.get('aiFrequency') || '',
+                tools: formData.getAll('tools').join('、 ') || '', 
+                confidence: formData.get('confidence') || '',
+                painPoints: formData.getAll('painPoints').join('、 ') || '', 
+                comments: form.querySelector('#comments').value || ''
+            };
+
+            try {
+                // 發送 POST 請求給 Google Apps Script Web App
+                const response = await fetch(scriptURL, {
+                    method: 'POST',
+                    body: JSON.stringify(data),
+                    headers: {
+                        // GAS 接收 JSON 字串時，建議使用 text/plain 以繞過瀏覽器 CORS 預檢 (Preflight)
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.result === 'success') {
+                    showToast('🎉 報名成功！資料已匯入試算表！', 'success');
+                    form.reset(); 
+                    document.getElementById('otherJobInputContainer').classList.add('hidden'); 
+                } else {
+                    throw new Error(result.error || '不明錯誤發生');
+                }
+
+            } catch (error) {
+                console.error('Submission Error:', error);
+                showToast('❌ 傳送失敗，請稍後再試。', 'warning');
+            } finally {
+                // 恢復按鈕狀態
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                lucide.createIcons(); // 重新繪製 icon
+            }
+        }
+
+        // --- 自訂 Toast 提示功能 ---
+        function showToast(message, type = 'warning') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            // 根據類型設定樣式
+            const bgColors = {
+                warning: 'bg-orange-500',
+                success: 'bg-green-500',
+                info: 'bg-blue-500'
+            };
+            const icons = {
+                warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>',
+                success: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
+                info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+            };
+
+            toast.className = `toast-enter flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-white font-medium ${bgColors[type]}`;
+            toast.innerHTML = `
+                ${icons[type]}
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // 3秒後自動消失
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(100%)';
+                toast.style.transition = 'all 0.3s ease-in';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
