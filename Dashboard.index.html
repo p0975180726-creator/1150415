@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>即時報名數據儀表板 - AI 工作坊</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        /* 自定義滾動條 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 載入動畫 */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-4 sm:p-6 lg:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-lg">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded text-xs font-bold border border-indigo-500/30">Admin Only</span>
+                    <span class="text-slate-400 text-sm">Dashboard</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">AI 工作坊 - 報名即時數據</h1>
+            </div>
+            
+            <button onclick="fetchData()" id="refreshBtn" class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md active:scale-95">
+                <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
+                <span>重新整理</span>
+            </button>
+        </header>
+
+        <!-- Loading 狀態覆蓋層 -->
+        <div id="loadingOverlay" class="hidden flex-col items-center justify-center py-20">
+            <div class="loader mb-4 w-12 h-12 border-4"></div>
+            <p class="text-slate-500 font-medium">正在從 Google Sheets 載入最新數據...</p>
+        </div>
+
+        <!-- 儀表板內容區塊 (初始隱藏，載入後顯示) -->
+        <div id="dashboardContent" class="space-y-6 opacity-0 transition-opacity duration-500 hidden">
+            
+            <!-- 數據總覽 Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: 總報名人數 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center gap-5 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-50 rounded-full opacity-50 pointer-events-none"></div>
+                    <div class="bg-blue-100 text-blue-600 p-4 rounded-xl">
+                        <i data-lucide="users" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold mb-1">總報名人數</p>
+                        <h2 id="totalCount" class="text-4xl font-black text-slate-800">0</h2>
+                    </div>
+                </div>
+
+                <!-- Card 2: 平均信心指數 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center gap-5 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-green-50 rounded-full opacity-50 pointer-events-none"></div>
+                    <div class="bg-green-100 text-green-600 p-4 rounded-xl">
+                        <i data-lucide="activity" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold mb-1">平均信心指數 (1-5)</p>
+                        <div class="flex items-baseline gap-2">
+                            <h2 id="avgConfidence" class="text-4xl font-black text-slate-800">0.0</h2>
+                            <span class="text-slate-400 text-sm font-medium">分</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: 最常見行政痛點 -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center gap-5 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-rose-50 rounded-full opacity-50 pointer-events-none"></div>
+                    <div class="bg-rose-100 text-rose-600 p-4 rounded-xl">
+                        <i data-lucide="alert-circle" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold mb-1">最常見行政痛點</p>
+                        <h2 id="topPainPoint" class="text-xl font-bold text-slate-800 leading-tight line-clamp-2">分析中...</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 圖表區塊 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-500"></i> AI 使用頻率分佈
+                    </h3>
+                    <div class="h-64 relative w-full flex justify-center">
+                        <canvas id="frequencyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-500"></i> 學員信心指數分佈
+                    </h3>
+                    <div class="h-64 relative w-full">
+                        <canvas id="confidenceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 詳細名單 Table -->
+            <div class="glass-card rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                <div class="p-6 border-b border-slate-200 bg-white flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-indigo-500"></i> 最新報名名單
+                    </h3>
+                    <span class="text-sm text-slate-500 font-medium">僅顯示最近 50 筆紀錄</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-4 px-6">報名時間</th>
+                                <th class="py-4 px-6">姓名</th>
+                                <th class="py-4 px-6">單位 / 職稱</th>
+                                <th class="py-4 px-6">AI 頻率</th>
+                                <th class="py-4 px-6">痛點需求</th>
+                                <th class="py-4 px-6">信心</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100 bg-white text-slate-700">
+                            <!-- 程式自動產生 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 若無資料時顯示 -->
+                <div id="noDataMessage" class="hidden py-12 text-center text-slate-500 bg-white">
+                    <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+                    <p>目前還沒有人報名喔！</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Icons
+        lucide.createIcons();
+
+        // ⚠️ 您專屬的 Web App 網址 (與報名表相同)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyIEPa3eMaMp2UScY4f2nreMHLoV3DCwHRkt5RIThWlUu5Ci8PLEED4ddM08BSnBL4t/exec';
+        
+        // 全域圖表變數 (用來在重新整理時銷毀舊圖表)
+        let chartFreq = null;
+        let chartConf = null;
+
+        // 頁面載入時自動抓資料
+        window.addEventListener('DOMContentLoaded', fetchData);
+
+        async function fetchData() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            const overlay = document.getElementById('loadingOverlay');
+            const content = document.getElementById('dashboardContent');
+            
+            // 介面切換至 Loading 狀態
+            refreshIcon.classList.add('animate-spin');
+            if (content.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
+
+            try {
+                // 發送 GET 請求 (抓取 sheet 資料)
+                const response = await fetch(scriptURL, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+
+                if (result.result === 'success') {
+                    updateDashboard(result.data);
+                } else {
+                    throw new Error(result.error || '不明的格式錯誤');
+                }
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                
+                // 將錯誤訊息直接顯示在畫面上，取代原本的 alert
+                content.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 p-6 sm:p-8 rounded-2xl shadow-sm max-w-3xl mx-auto">
+                        <h3 class="text-2xl font-bold flex items-center gap-2 mb-4 text-red-700">
+                            <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+                            連線失敗 (Failed to fetch)
+                        </h3>
+                        <p class="mb-5 text-red-800 font-medium">這通常是因為 <strong>Google Apps Script 部署權限設定有誤</strong>，導致瀏覽器安全機制 (CORS) 阻擋了請求。</p>
+                        <div class="bg-white p-5 sm:p-6 rounded-xl border border-red-100 text-slate-700 shadow-sm">
+                            <p class="font-bold text-red-600 mb-4 text-lg">【請依下列步驟進行修正】：</p>
+                            <ol class="list-decimal pl-5 space-y-3 text-base">
+                                <li>回到 Google Apps Script 編輯器畫面。</li>
+                                <li>點擊右上角的 <strong>「部署 (Deploy)」</strong> > <strong>「管理部署作業 (Manage Deployments)」</strong>。</li>
+                                <li>在彈出視窗中點選目前的部署，然後點擊右上角的 <strong>「編輯 (鉛筆圖示)」</strong>。</li>
+                                <li>確認「網頁應用程式」的 <strong>「執行身份」</strong> 選擇為 <strong>「您自己」</strong>。</li>
+                                <li>確認 <strong>「誰可以存取」</strong> 選擇為 <strong>「所有人 (Anyone)」</strong>。</li>
+                                <li class="text-red-700 font-black bg-red-50 inline-block px-3 py-1.5 rounded border border-red-200">
+                                    版本 (Version) 欄位：務必選擇「建立新版本 (New Version)」，否則程式碼不會更新！
+                                </li>
+                                <li>點擊「部署」，完成後再回到本網頁點擊右上角的「重新整理」。</li>
+                            </ol>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            } finally {
+                // 恢復介面
+                refreshIcon.classList.remove('animate-spin');
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                content.classList.remove('hidden');
+                setTimeout(() => content.classList.remove('opacity-0'), 50);
+            }
+        }
+
+        function updateDashboard(data) {
+            // --- 1. 基本數字統計 ---
+            document.getElementById('totalCount').innerText = data.length;
+            
+            if (data.length === 0) {
+                document.getElementById('noDataMessage').classList.remove('hidden');
+                document.getElementById('tableBody').innerHTML = '';
+                return;
+            } else {
+                document.getElementById('noDataMessage').classList.add('hidden');
+            }
+
+            let totalConf = 0;
+            let confCount = 0;
+            
+            // 統計用物件
+            const freqCounts = {};
+            const confCounts = { '1':0, '2':0, '3':0, '4':0, '5':0 };
+            const painCounts = {};
+
+            // 反轉資料 (最新在最上面)
+            const reversedData = [...data].reverse();
+            let tableHTML = '';
+
+            reversedData.forEach((row, index) => {
+                // 表格 HTML (只取前 50 筆)
+                if (index < 50) {
+                    // 根據信心指數給予不同顏色的 Badge
+                    let confColor = 'bg-gray-100 text-gray-700';
+                    if(row.confidence >= 4) confColor = 'bg-green-100 text-green-700 border-green-200';
+                    else if(row.confidence == 3) confColor = 'bg-yellow-100 text-yellow-700 border-yellow-200';
+                    else if(row.confidence <= 2 && row.confidence !== "") confColor = 'bg-red-100 text-red-700 border-red-200';
+
+                    tableHTML += `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-4 px-6 text-slate-500">${row.timestamp || '-'}</td>
+                            <td class="py-4 px-6 font-bold text-slate-800">${row.name || '-'}</td>
+                            <td class="py-4 px-6">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium">${row.unit || '-'}</span>
+                                    <span class="text-xs text-slate-400">${row.jobTitle || ''}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 text-indigo-600 font-medium">${row.aiFrequency || '-'}</td>
+                            <td class="py-4 px-6">
+                                <div class="truncate max-w-[200px]" title="${row.painPoints || '-'}">${row.painPoints || '-'}</div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${confColor}">${row.confidence ? row.confidence + ' 分' : '-'}</span>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                // 統計運算
+                if (row.confidence) {
+                    let c = parseInt(row.confidence);
+                    if (!isNaN(c)) {
+                        totalConf += c;
+                        confCount++;
+                        if(confCounts[c] !== undefined) confCounts[c]++;
+                    }
+                }
+
+                if (row.aiFrequency) {
+                    freqCounts[row.aiFrequency] = (freqCounts[row.aiFrequency] || 0) + 1;
+                }
+
+                if (row.painPoints) {
+                    // 將多選切開計算
+                    let pts = row.painPoints.split('、');
+                    pts.forEach(p => {
+                        let trimmed = p.trim();
+                        if(trimmed) painCounts[trimmed] = (painCounts[trimmed] || 0) + 1;
+                    });
+                }
+            });
+
+            // 寫入表格
+            document.getElementById('tableBody').innerHTML = tableHTML;
+
+            // 計算平均信心
+            const avg = confCount > 0 ? (totalConf / confCount).toFixed(1) : "0.0";
+            document.getElementById('avgConfidence').innerText = avg;
+
+            // 找尋最常見的痛點
+            let topPain = "無";
+            let topPainVal = 0;
+            for (const [key, value] of Object.entries(painCounts)) {
+                if(value > topPainVal) {
+                    topPainVal = value;
+                    topPain = key;
+                }
+            }
+            document.getElementById('topPainPoint').innerText = topPain;
+
+            // --- 2. 繪製 Chart.js 圖表 ---
+            drawCharts(freqCounts, confCounts);
+        }
+
+        function drawCharts(freqCounts, confCounts) {
+            // 設定 Chart.js 預設字體
+            Chart.defaults.font.family = '"Noto Sans TC", sans-serif';
+            Chart.defaults.color = '#64748b';
+
+            // 1. AI 頻率圓餅圖
+            const ctxFreq = document.getElementById('frequencyChart').getContext('2d');
+            if(chartFreq) chartFreq.destroy();
+            
+            const freqLabels = Object.keys(freqCounts);
+            const freqData = Object.values(freqCounts);
+            
+            chartFreq = new Chart(ctxFreq, {
+                type: 'doughnut',
+                data: {
+                    labels: freqLabels.length > 0 ? freqLabels : ['無資料'],
+                    datasets: [{
+                        data: freqData.length > 0 ? freqData : [1],
+                        backgroundColor: [
+                            '#818cf8', '#c084fc', '#f472b6', '#38bdf8', '#fbbf24', '#e2e8f0'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // 2. 信心指數長條圖
+            const ctxConf = document.getElementById('confidenceChart').getContext('2d');
+            if(chartConf) chartConf.destroy();
+
+            chartConf = new Chart(ctxConf, {
+                type: 'bar',
+                data: {
+                    labels: ['1分 (沒信心)', '2分', '3分 (普通)', '4分', '5分 (有信心)'],
+                    datasets: [{
+                        label: '人數',
+                        data: [confCounts['1'], confCounts['2'], confCounts['3'], confCounts['4'], confCounts['5']],
+                        backgroundColor: [
+                            '#fca5a5', // 1
+                            '#fdba74', // 2
+                            '#fcd34d', // 3
+                            '#a3e635', // 4
+                            '#4ade80'  // 5
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            ticks: { precision: 0 } // 只顯示整數
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
